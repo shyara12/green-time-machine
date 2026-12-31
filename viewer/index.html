@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bengaluru, then and now · Green Time Machine</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="city.css">
+  <script defer src="vendor/leaflet.js"></script>
+  <script defer src="history.js"></script>
+  <script defer src="live.js"></script>
+  <script defer src="stats.js"></script>
+  <script defer src="world.js"></script>
+  <script defer src="select.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="tour.js"></script>
+  <script defer src="map.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Bengaluru <span>then and now</span></h1>
+    <div id="finder">
+      <input id="search" type="search" autocomplete="off" placeholder="Search any place" role="combobox"
+             aria-label="Search any place" aria-autocomplete="list" aria-controls="results" aria-expanded="false">
+      <div id="results" role="listbox" aria-label="Places" hidden></div>
+    </div>
+    <nav><button id="tour-start">Take the tour</button><a href="archive.html">Old photos<span> and 360°</span></a></nav>
+  </header>
+  <main>
+    <section id="stage" aria-label="Then and now map">
+      <div id="map"></div>
+      <div id="divider" role="slider" tabindex="0" aria-label="Divide then and now" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div id="ring" aria-hidden="true"><b id="ring-year"></b></div>
+      <div class="stamp then"><b id="then-year"></b><span id="then-note"></span></div>
+      <div class="stamp now"><b id="now-year"></b><span id="now-note"></span></div>
+      <div id="views" role="group" aria-label="Map layer">
+        <button data-view="satellite" aria-pressed="true">Satellite</button>
+        <button data-view="construction" aria-pressed="false">Construction</button>
+        <button data-view="trees" aria-pressed="false">Trees</button>
+        <button data-view="water" aria-pressed="false">Water</button>
+      </div>
+      <div id="legend" hidden></div>
+      <div id="tools">
+        <button id="jump"></button>
+        <button id="draw" aria-pressed="false">Select an area</button>
+        <button id="latest" hidden></button>
+        <button id="home" hidden>Back to Bengaluru</button>
+      </div>
+      <div id="modes" role="group" aria-label="Way to compare">
+        <button data-mode-button="swipe" aria-pressed="true">Swipe</button>
+        <button data-mode-button="lens" aria-pressed="false">Lens</button>
+        <button id="open-sky">3D city</button>
+      </div>
+      <div id="card" role="region" aria-label="Selected area" hidden></div>
+      <div id="sky" hidden>
+        <canvas id="sky-view" tabindex="0" aria-label="Bengaluru in 3D. Drag to turn, scroll to zoom, shift and drag to move"></canvas>
+        <canvas id="sky-names"></canvas>
+        <div class="stamp now"><b id="sky-year"></b><span>Heights drawn 14 times taller than real</span></div>
+        <p class="hint">Before 2016 each block rises in the year its land was first built on, at its 2016 height. From 2016 to 2023 heights are measured from satellites.</p>
+        <div class="actions"><button id="sky-again">Build it again</button><button id="sky-close">Back to the map</button></div>
+      </div>
+      <div id="tour" role="region" aria-label="Tour" aria-live="polite" hidden></div>
+      <p id="notice" role="status" hidden></p>
+    </section>
+    <section id="timeline" aria-label="Years">
+      <button id="play" aria-label="Play the years"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg></button>
+      <div id="track">
+        <div id="ticks"></div>
+        <div id="span"></div>
+        <button id="then" class="handle" role="slider" aria-label="Then"></button>
+        <button id="now" class="handle" role="slider" aria-label="Now"></button>
+      </div>
+    </section>
+    <aside id="panel" aria-label="What changed"></aside>
+  </main>
+  <noscript>This map needs JavaScript.</noscript>
+</body>
+</html>

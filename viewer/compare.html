@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Green Time Machine</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="imagery.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 18C-1 5 13 7 21 2c0 13-5 22-16 16Zm-3 4 12-12"/></symbol>
+    <symbol id="arrows" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  </svg>
+
+  <header>
+    <h1>
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M5 28C0 18 6 7 16 5c7-1 11 2 20-2 0 12 3 23-9 30-7 4-14 3-18 0"/>
+        <path d="M9 24c-1-8 4-14 12-14 5 0 7 0 11-2-1 9 1 17-8 21-4 2-8 2-11 1"/>
+        <path d="M14 20c2-6 7-4 13-6-1 8-4 11-10 11M3 36l19-17"/>
+      </svg>
+      <a href="index.html" title="Back to the then and now map" style="color:inherit;text-decoration:none">Green Time Machine</a>
+    </h1>
+    <button id="location" aria-haspopup="dialog">
+      <svg><use href="#pin"/></svg><span id="place">Bengaluru, India</span><svg><use href="#down"/></svg>
+    </button>
+    <div class="layers" role="group" aria-label="Map layer">
+      <button id="satellite" aria-pressed="true"><svg><use href="#layers"/></svg>Satellite</button>
+      <button id="ndvi" aria-pressed="false"><svg><use href="#leaf"/></svg>NDVI</button>
+    </div>
+    <button id="guides" aria-haspopup="dialog"><svg><use href="#book"/></svg>NASA guides</button>
+  </header>
+
+  <main>
+    <section id="map" aria-label="Compare imagery" aria-busy="true">
+      <div id="pan" tabindex="0" role="group" aria-label="Drag or use arrow keys to pan within the scene">
+        <div class="frame" id="later"></div>
+        <div class="frame" id="earlier"></div>
+      </div>
+      <div id="divider" role="slider" tabindex="0" aria-label="Before image width"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span><svg><use href="#arrows"/></svg></span>
+      </div>
+      <div class="dates" aria-live="polite">
+        <span><b class="a">A</b><time id="date-a"></time></span>
+        <span><b class="b">B</b><time id="date-b"></time></span>
+      </div>
+      <div class="zoom">
+        <button id="in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button id="out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <button id="reset" aria-label="Reset map view" title="Reset map view"><svg><use href="#fit"/></svg></button>
+      </div>
+      <div id="legend" hidden>
+        <strong>Vegetation index</strong> &middot; 16-day start dates
+        <div class="ramp"></div>
+        <div class="ticks"><span>0</span><span>0.3</span><span>0.6</span><span>1</span></div>
+      </div>
+      <div class="map-info">
+        <span id="scale"></span>
+        <span id="coordinates"></span>
+        <span id="source"></span>
+      </div>
+      <div id="notice" hidden>
+        <div>
+          <p id="message" role="status"></p>
+          <button class="primary" id="load">Load from NASA</button>
+          <button id="restore">Restore offline view</button>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to compare the local images.</noscript>
+    </section>
+
+    <section class="controls" aria-label="Time range">
+      <div class="toolbar">
+        <button id="play" aria-label="Play years" title="Play years">
+          <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg>
+        </button>
+        <label><b class="a">A</b><select id="from" aria-label="Start year"></select><svg><use href="#down"/></svg></label>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <label><b class="b">B</b><select id="to" aria-label="End year"></select><svg><use href="#down"/></svg></label>
+        <label class="month"><svg><use href="#calendar"/></svg><select id="month" aria-label="Month for both years"></select><svg><use href="#down"/></svg></label>
+        <span id="hint">Drag the divider to compare. Drag the map to pan.</span>
+      </div>
+      <div id="timeline">
+        <div id="years"></div>
+        <div id="interval"></div>
+        <div id="start" class="thumb a" role="slider" tabindex="0" aria-label="Start year handle"></div>
+        <div id="end" class="thumb b" role="slider" tabindex="0" aria-label="End year handle"></div>
+        <div id="cursor" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="places" aria-labelledby="places-title">
+    <form method="dialog"><button aria-label="Close locations"><svg><use href="#close"/></svg></button></form>
+    <h2 id="places-title">Choose a location</h2>
+    <div id="cities"></div>
+    <form id="custom">
+      <p>Or enter the centre of a 0.44&deg; map window.</p>
+      <div class="fields">
+        <label>Latitude<input id="lat" required type="number" min="-89.78" max="89.78" step="0.0001"></label>
+        <label>Longitude<input id="lon" required type="number" min="-179.78" max="179.78" step="0.0001"></label>
+      </div>
+      <button class="primary">Use coordinates</button>
+    </form>
+    <p>February 2020&ndash;2025 in Bengaluru works offline. Other views use NASA services with the selected coordinates and dates.</p>
+  </dialog>
+
+  <dialog id="docs" aria-labelledby="docs-title">
+    <form method="dialog"><button aria-label="Close guides"><svg><use href="#close"/></svg></button></form>
+    <h2 id="docs-title">NASA field guide</h2>
+    <p>Compare the same month across years. Drag the line to reveal either side. Play holds A still and advances B one year at a time.</p>
+    <h3>Satellite &middot; Sentinel-2</h3>
+    <p>One 30 m HLS scene per year, chosen by the lowest reported cloud cover for a tile at the centre. Ties use the earliest date. Clouds and shadows can still obscure the view.</p>
+    <a href="https://hls.gsfc.nasa.gov/products-description/s30/" target="_blank" rel="noopener">HLS S30 product</a>
+    <a href="https://hls.gsfc.nasa.gov/algorithms/" target="_blank" rel="noopener">Processing and masks</a>
+    <h3>NDVI &middot; Terra MODIS</h3>
+    <p>The first 16-day vegetation composite starting in each selected month, at 250 m. Darker greens indicate higher NDVI. These regional views use different observations from the satellite layer and cannot resolve individual trees.</p>
+    <a href="https://science.nasa.gov/earth/earth-observatory/measuring-vegetation-ndvi-evi/" target="_blank" rel="noopener">How NASA measures vegetation</a>
+    <h3>Reading the map</h3>
+    <p>Grey hatching marks transparent imagery. Both views use identical bounds. These rendered images are for visual comparison, not estimates of vegetation loss, carbon or land use.</p>
+    <a href="https://nasa-gibs.github.io/gibs-api-docs/access-basics/" target="_blank" rel="noopener">GIBS imagery API</a>
+    <a href="https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html" target="_blank" rel="noopener">CMR scene search</a>
+    <p class="credit">Imagery from NASA Global Imagery Browse Services (GIBS), part of ESDIS. Contains modified Copernicus Sentinel data.</p>
+  </dialog>
+</body>
+</html>

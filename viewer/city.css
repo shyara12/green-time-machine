@@ -1,0 +1,176 @@
+:root {
+  color-scheme: dark;
+  --ink: #101a17;
+  --raised: #182521;
+  --line: #ffffff1f;
+  --text: #f5f3e7;
+  --quiet: #b3c2ba;
+  --then: #f2ad74;
+  --now: #d9ef94;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  background: var(--ink);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+button, input { font: inherit; color: inherit; border: 0; background: none }
+button { cursor: pointer; border-radius: 8px }
+a { color: inherit; text-underline-offset: 3px }
+:focus-visible { outline: 3px solid #7bbcf2; outline-offset: 2px }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 24px; border-bottom: 1px solid var(--line); z-index: 20 }
+h1 { font-size: 18px; font-weight: 600; white-space: nowrap }
+h1 span { font-weight: 400; color: var(--quiet) }
+header a { font-size: 14px; color: var(--quiet); white-space: nowrap }
+header a:hover { color: var(--text) }
+#finder { position: relative; flex: 0 1 400px }
+#search { width: 100%; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line) }
+#search::placeholder { color: var(--quiet) }
+#results { position: absolute; inset: calc(100% + 8px) 0 auto; padding: 8px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0006 }
+#results button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px; text-align: left }
+#results [aria-selected=true], #results button:hover { background: #ffffff14 }
+small { font-size: 13px; color: var(--quiet) }
+
+main { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 384px }
+#stage { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none }
+#map { position: absolute; inset: 0; z-index: 0; background: repeating-linear-gradient(45deg, #1b2925 0 6px, #16221e 6px 12px) }
+.drawing #map { cursor: crosshair; touch-action: none }
+.drawing #divider { pointer-events: none; opacity: .3 }
+.names { pointer-events: none; position: absolute; left: 0; top: 0 }
+#divider { position: absolute; z-index: 5; inset-block: 0; width: 16px; margin-left: -8px; cursor: ew-resize; touch-action: none }
+#divider::before { content: ""; position: absolute; inset: 0 7px; background: #fff; box-shadow: 0 0 6px #0008 }
+#divider i { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px #0007 }
+#divider i::before { content: ""; position: absolute; inset: 16px 13px; background: linear-gradient(90deg, var(--ink) 2px, #0000 2px 8px, var(--ink) 8px 10px, #0000 10px 16px, var(--ink) 16px) }
+[data-side=then] #divider i { margin-left: -44px }
+[data-side=now] #divider i { margin-left: 0 }
+
+.stamp { position: absolute; z-index: 6; top: 16px; display: grid; pointer-events: none; text-shadow: 0 1px 2px #000c, 0 0 12px #0009; transition: opacity .2s var(--ease) }
+.stamp b { font: 600 56px/1 ui-rounded, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -1px }
+.stamp span { font-size: 13px; margin-top: 4px }
+.stamp.then { left: 24px } .stamp.then b { color: var(--then) }
+.stamp.now { right: 24px; text-align: right } .stamp.now b { color: var(--now) }
+[data-side=then] .stamp.now, [data-side=now] .stamp.then { opacity: 0 }
+
+#views { position: absolute; z-index: 7; top: 16px; left: 50%; translate: -50% 0; display: flex; padding: 4px; gap: 4px; background: var(--ink); border-radius: 12px; font-size: 14px }
+#views button { min-height: 36px; padding: 0 12px; color: var(--quiet) }
+#views button:hover { color: var(--text) }
+#views [aria-pressed=true] { background: #ffffff1f; color: var(--text) }
+#legend { position: absolute; z-index: 6; top: 72px; left: 50%; translate: -50% 0; display: flex; gap: 16px; padding: 4px 12px; background: #101a17e6; border-radius: 8px; font-size: 13px; white-space: nowrap }
+#legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; background: var(--key) }
+.old { --key: #ddc39f } .new { --key: #ff6b2b } .green { --key: #4abf5f } .water { --key: #4ab0ff } .lost { --key: #ff5c4a } .gained { --key: #d0f09c } .well { --key: #1565b8 }
+#legend .well::before { border-radius: 50%; border: 2px solid #fff }
+#tools { position: absolute; z-index: 6; left: 24px; bottom: 24px; display: flex; gap: 8px }
+#tools button { min-height: 44px; padding: 0 16px; background: var(--ink); font-size: 14px; font-weight: 500 }
+#tools button:hover { background: #263731 }
+#tools #jump { background: var(--text); color: var(--ink); font-variant-numeric: tabular-nums }
+#tools #jump:hover { background: #fff }
+#draw[aria-pressed=true] { background: #35506c }
+#notice { position: absolute; z-index: 6; bottom: 80px; left: 24px; padding: 8px 12px; border-radius: 8px; background: #101a17e6; font-size: 13px }
+.leaflet-container { font: inherit }
+.leaflet-container .leaflet-control-attribution { background: #101a17cc; color: var(--quiet); font-size: 11px }
+.leaflet-container .leaflet-control-attribution a { color: inherit }
+.leaflet-bar.leaflet-control-zoom { border: 0; margin: 0 24px 24px 0 }
+.leaflet-bar.leaflet-control-zoom a { width: 40px; height: 40px; line-height: 40px; background: var(--ink); color: var(--text); border-color: var(--line) }
+
+#timeline { grid-row: 2; display: flex; align-items: center; gap: 40px; padding: 12px 48px 12px 24px; border-top: 1px solid var(--line) }
+#play { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--text); color: var(--ink) }
+#play:hover { background: #fff }
+#play svg { display: block; width: 20px; margin: auto; fill: currentColor }
+#track { position: relative; flex: 1; height: 64px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none }
+#track::before, #span { content: ""; position: absolute; top: 18px; left: 0; right: 0; height: 4px; border-radius: 2px; background: #ffffff24 }
+#span { background: linear-gradient(90deg, var(--then), var(--now)) }
+#ticks i { position: absolute; top: 30px; width: 2px; height: 8px; margin-left: -1px; background: #ffffff70 }
+#ticks b { position: absolute; top: 42px; translate: -50% 0; font: 12px/16px inherit; font-size: 12px; font-weight: 400; color: var(--quiet); font-variant-numeric: tabular-nums }
+.handle { position: absolute; top: 4px; min-width: 52px; height: 32px; margin-left: -26px; padding: 0; border-radius: 8px; color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: grab; touch-action: none }
+.handle:active { cursor: grabbing; z-index: 2 }
+#then { background: var(--then) } #now { background: var(--now) }
+
+#panel { grid-row: 1 / 3; grid-column: 2; overflow-y: auto; padding: 24px; background: var(--raised); border-left: 1px solid var(--line); scrollbar-width: thin }
+.head { margin-bottom: 24px }
+h2 { font-size: 22px; line-height: 1.25; font-weight: 600 }
+.head p { color: var(--quiet); font-size: 14px }
+#panel section, details { padding: 20px 0; border-top: 1px solid var(--line) }
+h3 { font-size: 14px; font-weight: 500; color: var(--quiet); margin-bottom: 4px }
+.big { font: 600 32px/1.2 ui-rounded, system-ui, sans-serif; font-variant-numeric: tabular-nums }
+.lead .big { font-size: 44px }
+.pair { font-variant-numeric: tabular-nums } .pair b { font-size: 18px; font-weight: 600 } .pair span { color: var(--quiet); font-size: 14px }
+.pair .then { color: var(--then) } .pair .now { color: var(--now) }
+figure { margin: 12px 0 }
+figure svg { display: block; width: 100%; overflow: visible; touch-action: pan-y }
+figcaption { margin-top: 4px; font-size: 12px; color: var(--quiet); font-variant-numeric: tabular-nums }
+svg .base { stroke: #ffffff38 } svg .then { stroke: var(--then); stroke-dasharray: 3 3 } svg .now { stroke: var(--now); stroke-dasharray: 3 3 }
+svg .line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round } svg .fill { fill: #f5f3e71f } svg .bar { fill: #c9d3cd } svg .dot { fill: #fff } svg .guess { fill: var(--then) }
+.note { margin-block: 8px; font-size: 13px; line-height: 1.45; color: var(--quiet) }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; font-variant-numeric: tabular-nums }
+dt { font-size: 12px; color: var(--quiet) } dd { font-size: 14px }
+ol button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: calc(100% + 16px); min-height: 40px; margin: 0 -8px; padding: 4px 8px; text-align: left }
+ol button:hover { background: #ffffff12 }
+.events li { display: grid; grid-template-columns: 52px 1fr; padding: 8px 0 } .events b { font-weight: 500; font-variant-numeric: tabular-nums } .events small { grid-column: 2 }
+.records li { margin-top: 12px; font-size: 14px } .records b { font-weight: 600 } .records a { color: var(--quiet) }
+.live details { padding: 0; border: 0 } .monitors li { display: flex; justify-content: space-between; margin-top: 4px; font-variant-numeric: tabular-nums } .monitors b { font-weight: 500; color: var(--text) }
+.plain { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--line) }
+summary { cursor: pointer; font-size: 14px } details li { margin-top: 8px; font-size: 13px; color: var(--quiet) }
+
+.grey .world-tile, .grey.world-tile { filter: grayscale(1) brightness(.55) }
+header nav { display: flex; align-items: center; gap: 20px }
+#tour-start { min-height: 40px; padding: 0 16px; background: var(--now); color: var(--ink); font-size: 14px; font-weight: 600 }
+#tour-start:hover { background: #e8f8b4 }
+#modes { position: absolute; z-index: 6; right: 84px; bottom: 24px; display: flex; gap: 4px; padding: 4px; background: var(--ink); border-radius: 12px; font-size: 14px }
+#modes button { min-height: 36px; padding: 0 12px; color: var(--quiet) } #modes button:hover { color: var(--text) } #modes [aria-pressed=true] { background: #ffffff1f; color: var(--text) }
+#ring { display: none; position: absolute; left: 0; top: 0; z-index: 5; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 3px #fff, 0 6px 28px 4px #0009 }
+#ring b { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; padding: 0 10px; border-radius: 8px; background: var(--then); color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums }
+[data-mode=lens] #ring { display: block } [data-mode=lens] #divider { display: none } [data-mode=lens] #map { cursor: none }
+
+.grip { border: 0; background: none; cursor: nwse-resize } .grip.ne, .grip.sw { cursor: nesw-resize } .grip.move { cursor: move }
+.grip::before { content: ""; position: absolute; inset: 8px; border-radius: 3px; background: #fff; box-shadow: 0 1px 4px #000a; transition: scale .15s var(--ease) }
+.grip.move::before { inset: 10px 0; border-radius: 4px } .grip:hover::before { scale: 1.35 }
+.fade { opacity: 0; transition: opacity 1.8s var(--ease) .8s }
+#card { position: absolute; z-index: 8; left: 0; top: 0; width: 288px; padding: 16px; border-radius: 14px; background: #101a17f2; box-shadow: 0 8px 28px #0008; animation: rise .3s var(--ease) }
+@keyframes rise { from { opacity: 0 } }
+#card h2 { font-size: 17px; padding-right: 28px } .sub { font-size: 13px; color: var(--quiet) }
+.close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; font-size: 20px; line-height: 1; color: var(--quiet) } .close:hover { color: var(--text); background: #ffffff14 }
+.headline { display: grid; margin-top: 8px; font-size: 13px; color: var(--quiet) } .headline b { font: 600 40px/1.1 ui-rounded, system-ui, sans-serif; color: var(--text); font-variant-numeric: tabular-nums }
+.verdict { margin-top: 8px; font-size: 14px }
+#card dl { display: block; margin: 12px 0 8px } .fact { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-top: 8px } .fact dt { font-size: 13px } .fact dd { font-size: 14px; font-weight: 500 }
+.fact em { margin-left: 10px; font-style: normal; color: var(--then) }
+.fact i { grid-column: 1 / 3; position: relative; height: 4px; margin-top: 4px; border-radius: 2px; background: #ffffff1c } .fact i b { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--now); animation: grow .7s var(--ease); transform-origin: left }
+.fact u, .key u { position: absolute; top: -3px; width: 2px; height: 10px; background: #fff } .key { display: flex; align-items: center; gap: 8px } .key u { position: static }
+@keyframes grow { from { transform: scaleX(0) } }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px } .actions button:not(.close) { min-height: 36px; padding: 0 12px; background: #ffffff17; font-weight: 500 } .actions button:hover:not(:disabled) { background: #ffffff2b } .actions [aria-pressed=true] { color: var(--then) }
+
+#sky { position: absolute; inset: 0; z-index: 9; background: #0d1613; animation: rise .5s var(--ease) }
+#sky canvas { position: absolute; inset: 0; width: 100%; height: 100% } #sky-view { cursor: grab; touch-action: none; outline-offset: -4px } #sky-view:active { cursor: grabbing } #sky-names { pointer-events: none }
+#sky .stamp b { font-size: 72px } #sky .hint { position: absolute; left: 24px; top: 16px; max-width: 340px; font-size: 13px; color: var(--quiet); pointer-events: none; text-shadow: 0 1px 2px #000 }
+#sky .actions { position: absolute; left: 24px; bottom: 24px; font-size: 14px } #sky .actions button { min-height: 44px; padding: 0 16px; background: #22332d } #sky #sky-close { background: var(--text); color: var(--ink) }
+#tour { position: absolute; z-index: 10; left: 24px; bottom: 88px; width: min(360px, calc(100% - 48px)); padding: 20px; border-radius: 14px; background: #101a17f5; box-shadow: 0 8px 28px #0008; overflow: hidden }
+#tour h2 { font-size: 24px; padding-right: 28px } #tour p { margin-top: 8px } #tour span { color: var(--quiet); font-variant-numeric: tabular-nums }
+.progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--now); transform: scaleX(0); transform-origin: left } .progress.run { animation: grow 9s linear forwards }
+.touring #card, .touring #legend + #tools { display: none }
+svg .line { stroke-dasharray: 1; animation: draw 1.1s var(--ease) } @keyframes draw { from { stroke-dashoffset: 1 } }
+
+@media (max-width: 1180px) {
+  #modes { bottom: 84px; right: 24px }
+  #views { top: auto; bottom: 84px; left: 24px; translate: none } #legend { top: auto; bottom: 136px; left: 24px; translate: none } #notice { bottom: 176px }
+}
+@media (max-width: 860px) {
+  body { height: auto; display: block }
+  header { flex-wrap: wrap; gap: 8px 16px; padding: 12px 16px } #finder { order: 3; flex: 1 0 100% } #search { font-size: 16px }
+  main { display: block }
+  #stage { height: min(62dvh, 560px) }
+  .stamp { top: 12px } .stamp b { font-size: 40px } .stamp span { font-size: 12px; max-width: 40vw } .stamp.then { left: 16px } .stamp.now { right: 16px }
+  h1 span, header nav a span { display: none }
+  #card dl, #card .key, #card .sub ~ .sub { display: none }
+  header nav { gap: 12px; font-size: 13px } #tour-start { min-height: 36px; padding: 0 12px; font-size: 13px }
+  #card { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 82%; overflow-y: auto } #card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px } .grip { display: none }
+  #modes { top: 76px; bottom: auto; right: 12px; font-size: 13px } #modes button { padding: 0 8px }
+  #sky .stamp b { font-size: 44px } #sky .hint { left: 16px; top: auto; bottom: 84px; right: 16px; font-size: 12px } #sky .actions { left: 12px } #tour { left: 12px; bottom: 12px; width: calc(100% - 24px); padding: 16px } #tour h2 { font-size: 20px }
+  #tools { left: 12px; bottom: 28px; flex-wrap: wrap } #views { left: 12px; bottom: 80px; font-size: 13px } #views button { padding: 0 8px } #legend { left: 12px; bottom: 132px; gap: 12px; font-size: 12px } #notice { left: 12px; bottom: 168px }
+  .leaflet-bar.leaflet-control-zoom { display: none }
+  #timeline { position: sticky; top: 0; z-index: 10; gap: 32px; padding: 8px 36px 8px 16px; background: var(--ink) } #track { height: 60px }
+  #panel { border: 0; padding: 24px 16px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
